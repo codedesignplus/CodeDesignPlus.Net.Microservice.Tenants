@@ -14,10 +14,10 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
     private readonly Neighborhood neighborhood;
     private readonly Location location;
     private readonly License license;
+    private readonly TypeDocument typeDocument = TypeDocument.Create("CC", "Cedula de Ciudadania");
 
     public TenantControllerTest(Server<Program> server) : base(server)
     {
-
         this.currency = Currency.Create(Guid.NewGuid(), "Colombian Peso", "COP", "$", 2, 170);
         this.country = Country.Create(Guid.NewGuid(), "Colombia", "CO", "COL", 170, "+57", "America/Bogota", this.currency);
         this.state = State.Create(Guid.NewGuid(), "Bogota", "DC");
@@ -42,6 +42,12 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
             x.Add("RabbitMQ:UserName", "guest");
             x.Add("RabbitMQ:Password", "guest");
             x.Add("Security:ValidAudiences:0", Guid.NewGuid().ToString());
+            x.Add("Security:ValidIssuer", "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0");
+            x.Add("ServiceBus:Enable", "false");
+            x.Add("RabbitMQ:Enable", "true");
+            // The compose of the fixture returns before RabbitMQ accepts connections: retry instead of failing the first publish.
+            x.Add("RabbitMQ:MaxRetry", "10");
+            x.Add("RabbitMQ:RetryInterval", "5000");
         };
     }
 
@@ -91,9 +97,14 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
         {
             Id = Guid.NewGuid(),
             Name = "Tenant Test",
+            TypeDocument = this.typeDocument,
+            NumberDocument = NewNumberDocument(),
             Domain = new Uri("http://localhost"),
+            Phone = "+573107845123",
+            Email = "administracion@tenant-test.com",
             License = this.license,
-            Location = this.location
+            Location = this.location,
+            IsActive = true
         };
 
         var json = JsonSerializer.Serialize(data);
@@ -110,6 +121,12 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
         Assert.Equal(data.Id, tenant.Id);
         Assert.Equal(data.Name, tenant.Name);
         Assert.Equal(data.Domain, tenant.Domain);
+        Assert.Equal(data.TypeDocument.Code, tenant.TypeDocument.Code);
+        Assert.Equal(data.TypeDocument.Name, tenant.TypeDocument.Name);
+        Assert.Equal(data.NumberDocument, tenant.NumberDocument);
+        Assert.Equal(data.Phone, tenant.Phone);
+        Assert.Equal(data.Email, tenant.Email);
+        Assert.Equal(data.IsActive, tenant.IsActive);
         Assert.Equal(data.License.Id, tenant.License.Id);
         Assert.Equal(data.License.Name, tenant.License.Name);
         Assert.Equal(data.License.StartDate.ToString(), tenant.License.StartDate.ToString());
@@ -142,9 +159,14 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
         {
             Id = tenantCreated.Id,
             Name = "Tenant Test Updated",
+            TypeDocument = tenantCreated.TypeDocument,
+            NumberDocument = tenantCreated.NumberDocument,
             Domain = new Uri("http://localhost"),
+            Phone = "+573209876543",
+            Email = "contacto@tenant-test-updated.com",
             License = this.license,
-            Location = this.location
+            Location = this.location,
+            IsActive = true
         };
 
         var json = JsonSerializer.Serialize(data);
@@ -161,6 +183,12 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
         Assert.Equal(data.Id, Tenant.Id);
         Assert.Equal(data.Name, Tenant.Name);
         Assert.Equal(data.Domain, Tenant.Domain);
+        Assert.Equal(data.TypeDocument.Code, Tenant.TypeDocument.Code);
+        Assert.Equal(data.TypeDocument.Name, Tenant.TypeDocument.Name);
+        Assert.Equal(data.NumberDocument, Tenant.NumberDocument);
+        Assert.Equal(data.Phone, Tenant.Phone);
+        Assert.Equal(data.Email, Tenant.Email);
+        Assert.Equal(data.IsActive, Tenant.IsActive);
         Assert.Equal(data.License.Id, Tenant.License.Id);
         Assert.Equal(data.License.Name, Tenant.License.Name);
         Assert.Equal(data.License.StartDate.ToString(), Tenant.License.StartDate.ToString());
@@ -202,9 +230,14 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
         {
             Id = Guid.NewGuid(),
             Name = "Tenant Test",
+            TypeDocument = this.typeDocument,
+            NumberDocument = NewNumberDocument(),
             Domain = new Uri("http://localhost"),
+            Phone = "+573107845123",
+            Email = "administracion@tenant-test.com",
             License = this.license,
-            Location = this.location
+            Location = this.location,
+            IsActive = true
         };
 
         var json = JsonSerializer.Serialize(data);
@@ -215,6 +248,11 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
 
         return data;
     }
+
+    /// <summary>
+    /// Another tenant cannot have the same type and number of document, so each tenant gets its own number.
+    /// </summary>
+    private static string NewNumberDocument() => Random.Shared.NextInt64(1_000_000_000, 9_999_999_999).ToString();
 
     private async Task<TenantDto> GetRecordAsync(Guid id)
     {
