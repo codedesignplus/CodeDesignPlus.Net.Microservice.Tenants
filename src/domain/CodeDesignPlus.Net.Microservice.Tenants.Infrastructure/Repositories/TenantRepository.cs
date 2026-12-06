@@ -90,4 +90,18 @@ public class TenantRepository(IServiceProvider serviceProvider, IOptions<MongoOp
             return false;
         }
     }
+
+    public Task<List<TenantAggregate>> FindByCityAsync(Guid cityId, CancellationToken cancellationToken)
+    {
+        var filter = Builders<TenantAggregate>.Filter.And(Builders<TenantAggregate>.Filter.Eq(x => x.Location.City.Id, cityId), Builders<TenantAggregate>.Filter.Ne(x => x.IsDeleted, true));
+
+        return GetCollection<TenantAggregate>().Find(filter).ToListAsync(cancellationToken);
+    }
+
+    public Task<List<TenantAggregate>> FindByCountryAsync(Guid countryId, CancellationToken cancellationToken)
+    {
+        var filter = Builders<TenantAggregate>.Filter.And(Builders<TenantAggregate>.Filter.Eq(x => x.Location.Country.Id, countryId), Builders<TenantAggregate>.Filter.Ne(x => x.IsDeleted, true));
+
+        return GetCollection<TenantAggregate>().Find(filter).ToListAsync(cancellationToken);
+    }
 }

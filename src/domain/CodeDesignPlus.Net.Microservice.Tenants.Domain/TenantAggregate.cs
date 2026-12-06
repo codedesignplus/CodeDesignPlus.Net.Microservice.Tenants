@@ -260,6 +260,55 @@ public partial class TenantAggregate(Guid id) : AggregateRootBase(id)
     }
 
     /// <summary>
+    /// Copia la zona horaria nueva de la ciudad de la copropiedad, cuando se corrige en ms-locations (pendings/791).
+    /// </summary>
+    /// <remarks>
+    /// La copropiedad guarda una copia de su ciudad al crearse, y de esa copia sale la zona con la que cada micro calcula
+    /// días y horas (<c>ITenant.TimeZone</c>: la de la ciudad y, si no trae, la del país). Sin esta copia al día, corregir
+    /// la zona en el catálogo no llegaba a ninguna copropiedad.
+    /// </remarks>
+    /// <param name="cityId">La ciudad que cambió.</param>
+    /// <param name="timezone">Su zona IANA nueva.</param>
+    /// <param name="updatedBy">Quien hace el cambio: el usuario del sistema.</param>
+    /// <returns><c>false</c> si la copropiedad no está en esa ciudad o ya tenía esa zona.</returns>
+    public bool SyncCityTimezone(Guid cityId, string timezone, Guid updatedBy)
+    {
+        var city = Location.City;
+
+        if (city.Id != cityId || city.Timezone == timezone)
+            return false;
+
+        var location = Location.Create(Location.Country, Location.State, City.Create(city.Id, city.Name, timezone), Location.Locality, Location.Neighborhood, Location.Address, Location.PostalCode);
+
+        UpdateLocation(location, updatedBy);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Copia la zona horaria nueva del país de la copropiedad, cuando se corrige en ms-locations (pendings/791).
+    /// </summary>
+    /// <param name="countryId">El país que cambió.</param>
+    /// <param name="timezone">Su zona IANA nueva.</param>
+    /// <param name="updatedBy">Quien hace el cambio: el usuario del sistema.</param>
+    /// <returns><c>false</c> si la copropiedad no está en ese país o ya tenía esa zona.</returns>
+    public bool SyncCountryTimezone(Guid countryId, string timezone, Guid updatedBy)
+    {
+        var country = Location.Country;
+
+        if (country.Id != countryId || country.Timezone == timezone)
+            return false;
+
+        var updated = Country.Create(country.Id, country.Name, country.Alpha2, country.Alpha3, country.Code, country.PhoneCode, timezone, country.Currency);
+
+        var location = Location.Create(updated, Location.State, Location.City, Location.Locality, Location.Neighborhood, Location.Address, Location.PostalCode);
+
+        UpdateLocation(location, updatedBy);
+
+        return true;
+    }
+
+    /// <summary>
     /// Da de baja la copropiedad en la plataforma, conservando todos sus datos hasta <see cref="PurgeAfter"/>.
     /// </summary>
     /// <remarks>

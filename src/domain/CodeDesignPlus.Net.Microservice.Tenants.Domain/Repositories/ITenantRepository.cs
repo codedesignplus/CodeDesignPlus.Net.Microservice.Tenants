@@ -59,4 +59,20 @@ public interface ITenantRepository : IRepositoryBase
     /// <param name="cancellationToken">Token de cancelación.</param>
     /// <returns><c>false</c> si otro envío del mismo formulario ya lo guardó: el segundo choca contra la clave primaria.</returns>
     Task<bool> CreateIfAbsentAsync(TenantAggregate tenant, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Las copropiedades activas (no eliminadas) de una ciudad (pendings/791).
+    /// </summary>
+    /// <param name="cityId">La ciudad.</param>
+    /// <param name="cancellationToken">El token de cancelación.</param>
+    /// <returns>Las copropiedades.</returns>
+    Task<List<TenantAggregate>> FindByCityAsync(Guid cityId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Las copropiedades activas (no eliminadas) de un país (pendings/791).
+    /// </summary>
+    /// <param name="countryId">El país.</param>
+    /// <param name="cancellationToken">El token de cancelación.</param>
+    /// <returns>Las copropiedades.</returns>
+    Task<List<TenantAggregate>> FindByCountryAsync(Guid countryId, CancellationToken cancellationToken);
 }
