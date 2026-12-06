@@ -8,7 +8,6 @@
   </PropertyGroup>
   <ItemGroup Label="Protos">
     <Protobuf Include="Protos\tenant.proto" GrpcServices="Server" />
-    <Protobuf Include="Protos\tenant.proto" GrpcServices="Server" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Mediator.SourceGenerator" Version="3.0.2">
