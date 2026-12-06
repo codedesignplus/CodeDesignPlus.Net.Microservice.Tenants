@@ -3,9 +3,9 @@ namespace CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Commands.Re
 /// <summary>
 /// Devuelve una copropiedad eliminada mientras no haya vencido el plazo.
 /// </summary>
-public class RestoreTenantCommandHandler(ITenantRepository repository, IUserContext user, IPubSub pubsub, ITenantSnapshotPublisher snapshotPublisher) : IRequestHandler<RestoreTenantCommand>
+public class RestoreTenantCommandHandler(ITenantRepository repository, IUserContext user, IPubSub pubsub, ITenantSnapshotPublisher snapshotPublisher) : ICommandHandler<RestoreTenantCommand>
 {
-    public async Task Handle(RestoreTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RestoreTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -22,5 +22,7 @@ public class RestoreTenantCommandHandler(ITenantRepository repository, IUserCont
         await snapshotPublisher.PublishAsync(aggregate, cancellationToken);
 
         await pubsub.PublishAsync(aggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

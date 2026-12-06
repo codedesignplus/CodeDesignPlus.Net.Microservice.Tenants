@@ -5,7 +5,7 @@ using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.gRpc.Extensions;
 using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.gRpc.Interceptors;
 using CodeDesignPlus.Net.Microservice.Commons.FluentValidation;
 using CodeDesignPlus.Net.Microservice.Commons.HealthChecks;
-using CodeDesignPlus.Net.Microservice.Commons.MediatR;
+using CodeDesignPlus.Net.Microservice.Commons.Mediation;
 using CodeDesignPlus.Net.Microservice.Tenants.gRpc.Core.Mapster;
 using CodeDesignPlus.Net.Microservice.Tenants.gRpc.Services;
 using CodeDesignPlus.Net.Mongo.Extensions;
@@ -37,7 +37,12 @@ builder.Services.AddGrpcReflection();
 
 builder.Services.AddVault(builder.Configuration);
 builder.Services.AddMapster();
-builder.Services.AddMediatR<CodeDesignPlus.Net.Microservice.Tenants.Application.Startup>();
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.Assemblies = [typeof(CodeDesignPlus.Net.Microservice.Tenants.Application.Startup)];
+});
+builder.Services.AddMediatorPipelines();
 builder.Services.AddFluentValidation<CodeDesignPlus.Net.Microservice.Tenants.Application.Startup>();
 
 builder.Services.AddMongo<CodeDesignPlus.Net.Microservice.Tenants.Infrastructure.Startup>(builder.Configuration);

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Security.Abstractions;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.DataTransferObjects;
@@ -5,22 +6,32 @@ using CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.DataTransferObj
 namespace CodeDesignPlus.Net.Microservice.Tenants.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing the Tenants.
+/// Tenants: the organizations that use the platform, such as residential complexes, with their identity document,
+/// contact details, address and license.
 /// </summary>
+/// <remarks>
+/// Every operation needs a token.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 /// <param name="user">User context instance for accessing user information.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Copropiedades")]
 public class TenantController(IMediator mediator, IMapper mapper, IUserContext user) : ControllerBase
 {
     /// <summary>
-    /// Get all Tenants.
+    /// Lists the tenants
     /// </summary>
-    /// <param name="criteria">Criteria for filtering and sorting the Tenants.</param>
+    /// <remarks>
+    /// Deleted tenants are not listed. Filter, sort and page with the query parameters. For example, the active
+    /// tenants by name: <c>filters=isActive=true&amp;orderBy=name</c>.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection of Tenants.</returns>
+    /// <returns>A page of tenants.</returns>
     [HttpGet]
+    [Description("Consultar las copropiedades")]
     [ProducesResponseType<Pagination<TenantDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTenants([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -30,11 +41,15 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     }
 
     /// <summary>
-    /// Las copropiedades eliminadas que todavía se pueden restaurar, primero las que antes se purgan.
+    /// Lists the deleted tenants
     /// </summary>
+    /// <remarks>
+    /// The deleted tenants that can still be restored, the ones purged first at the top.
+    /// </remarks>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Las copropiedades eliminadas.</returns>
+    /// <returns>The deleted tenants.</returns>
     [HttpGet("deleted")]
+    [Description("Consultar las copropiedades eliminadas")]
     [ProducesResponseType<List<TenantDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDeletedTenants(CancellationToken cancellationToken)
     {
@@ -44,12 +59,16 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     }
 
     /// <summary>
-    /// Get a Tenant by its ID.
+    /// Gets a tenant
     /// </summary>
-    /// <param name="id">The unique identifier of the Tenant.</param>
+    /// <remarks>
+    /// A deleted tenant answers as not found.
+    /// </remarks>
+    /// <param name="id">The identifier of the tenant.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The Tenant.</returns>
+    /// <returns>The tenant.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar una copropiedad por id")]
     [ProducesResponseType<TenantDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTenantById(Guid id, CancellationToken cancellationToken)
     {
@@ -59,12 +78,18 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     }
 
     /// <summary>
-    /// Create a new Tenant.
+    /// Creates a tenant
     /// </summary>
-    /// <param name="data">Data for creating the Tenant.</param>
+    /// <remarks>
+    /// The client generates the identifier, so the request can be sent again safely after a network failure: a second
+    /// request with the same identifier changes nothing. Another tenant cannot have the same document type and number.
+    /// </remarks>
+    /// <param name="data">The tenant.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The tenant was created.</returns>
     [HttpPost]
+    [Description("Crear una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateTenant([FromBody] CreateTenantDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateTenantCommand>(data) with { IdUser = user.IdUser }, cancellationToken);
@@ -73,13 +98,19 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     }
 
     /// <summary>
-    /// Update an existing Tenant.
+    /// Updates a tenant
     /// </summary>
-    /// <param name="id">The unique identifier of the Tenant.</param>
-    /// <param name="data">Data for updating the Tenant.</param>
+    /// <remarks>
+    /// Send the whole tenant. For the license, send back <c>baseLicense</c> as the tenant returns it, not
+    /// <c>license</c>: that one already includes the add-on packages.
+    /// </remarks>
+    /// <param name="id">The identifier of the tenant.</param>
+    /// <param name="data">The new data of the tenant.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The tenant was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateTenant(Guid id, [FromBody] UpdateTenantDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -90,12 +121,18 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     }
 
     /// <summary>
-    /// Delete an existing Tenant.
+    /// Deletes a tenant
     /// </summary>
-    /// <param name="id">The unique identifier of the Tenant.</param>
+    /// <remarks>
+    /// The tenant stops working at once, but its data is kept until the retention period of the deployment ends; until
+    /// then it can be restored. The response of the deleted tenants tells when each one is purged.
+    /// </remarks>
+    /// <param name="id">The identifier of the tenant.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The tenant was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteTenant(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteTenantCommand(id), cancellationToken);
@@ -104,12 +141,17 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     }
 
     /// <summary>
-    /// Restaura una copropiedad eliminada antes de que se purguen sus datos.
+    /// Restores a deleted tenant
     /// </summary>
-    /// <param name="id">The unique identifier of the Tenant.</param>
+    /// <remarks>
+    /// Only before its data is purged. Once purged, the tenant answers as not found.
+    /// </remarks>
+    /// <param name="id">The identifier of the tenant.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The tenant was restored.</returns>
     [HttpPost("{id}/restore")]
+    [Description("Restaurar una copropiedad eliminada")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RestoreTenant(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new RestoreTenantCommand(id), cancellationToken);

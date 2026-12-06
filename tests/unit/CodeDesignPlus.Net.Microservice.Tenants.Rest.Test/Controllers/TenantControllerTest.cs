@@ -6,7 +6,7 @@ using CodeDesignPlus.Net.Microservice.Tenants.Rest.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;
-using MediatR;
+using Mediator;
 using CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Queries.GetAllTenant;
 using CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Queries.GetTenantById;

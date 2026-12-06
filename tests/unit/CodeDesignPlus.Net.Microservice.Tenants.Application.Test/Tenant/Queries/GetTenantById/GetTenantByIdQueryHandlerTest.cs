@@ -27,7 +27,7 @@ public class GetTenantByIdQueryHandlerTest
         GetTenantByIdQuery request = null!;
 
         // Act & Assert
-        await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class GetTenantByIdQueryHandlerTest
         repositoryMock.Setup(x => x.FindAsync<TenantAggregate>(request.Id, It.IsAny<CancellationToken>())).ReturnsAsync((TenantAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.TenantNotFound.GetMessage(), exception.Message);
         Assert.Equal(Errors.TenantNotFound.GetCode(), exception.Code);

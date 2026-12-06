@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Commands.UpdateTenant;
 
-public class UpdateTenantCommandHandler(ITenantRepository repository, IUserContext user, IPubSub pubsub, ITenantSnapshotPublisher snapshotPublisher, IOptions<TenantDocumentOptions> documentOptions) : IRequestHandler<UpdateTenantCommand>
+public class UpdateTenantCommandHandler(ITenantRepository repository, IUserContext user, IPubSub pubsub, ITenantSnapshotPublisher snapshotPublisher, IOptions<TenantDocumentOptions> documentOptions) : ICommandHandler<UpdateTenantCommand>
 {
-    public async Task Handle(UpdateTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -19,5 +19,7 @@ public class UpdateTenantCommandHandler(ITenantRepository repository, IUserConte
         await snapshotPublisher.PublishAsync(tenant, cancellationToken);
 
         await pubsub.PublishAsync(tenant.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }
