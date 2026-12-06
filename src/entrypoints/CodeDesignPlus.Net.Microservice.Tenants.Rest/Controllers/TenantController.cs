@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Security.Abstractions;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.DataTransferObjects;
@@ -16,6 +17,7 @@ namespace CodeDesignPlus.Net.Microservice.Tenants.Rest.Controllers;
 /// <param name="user">User context instance for accessing user information.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Copropiedades")]
 public class TenantController(IMediator mediator, IMapper mapper, IUserContext user) : ControllerBase
 {
     /// <summary>
@@ -29,6 +31,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of tenants.</returns>
     [HttpGet]
+    [Description("Consultar las copropiedades")]
     [ProducesResponseType<Pagination<TenantDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTenants([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -46,6 +49,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The deleted tenants.</returns>
     [HttpGet("deleted")]
+    [Description("Consultar las copropiedades eliminadas")]
     [ProducesResponseType<List<TenantDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDeletedTenants(CancellationToken cancellationToken)
     {
@@ -64,6 +68,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The tenant.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar una copropiedad por id")]
     [ProducesResponseType<TenantDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTenantById(Guid id, CancellationToken cancellationToken)
     {
@@ -83,6 +88,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The tenant was created.</returns>
     [HttpPost]
+    [Description("Crear una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateTenant([FromBody] CreateTenantDto data, CancellationToken cancellationToken)
     {
@@ -103,6 +109,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The tenant was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateTenant(Guid id, [FromBody] UpdateTenantDto data, CancellationToken cancellationToken)
     {
@@ -124,6 +131,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The tenant was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteTenant(Guid id, CancellationToken cancellationToken)
     {
@@ -142,6 +150,7 @@ public class TenantController(IMediator mediator, IMapper mapper, IUserContext u
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The tenant was restored.</returns>
     [HttpPost("{id}/restore")]
+    [Description("Restaurar una copropiedad eliminada")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RestoreTenant(Guid id, CancellationToken cancellationToken)
     {
