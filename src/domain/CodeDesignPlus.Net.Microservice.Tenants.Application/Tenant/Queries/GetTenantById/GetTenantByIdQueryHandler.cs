@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Queries.GetTenantById;
 
-public class GetTenantByIdQueryHandler(ITenantRepository repository, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetTenantByIdQuery, TenantDto>
+public class GetTenantByIdQueryHandler(ITenantRepository repository, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetTenantByIdQuery, TenantDto>
 {
-    public async Task<TenantDto> Handle(GetTenantByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<TenantDto> Handle(GetTenantByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

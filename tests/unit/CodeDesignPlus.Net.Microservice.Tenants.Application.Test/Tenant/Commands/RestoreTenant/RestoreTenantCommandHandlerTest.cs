@@ -60,7 +60,7 @@ public class RestoreTenantCommandHandlerTest
         repositoryMock.Setup(r => r.FindDeletedAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync((TenantAggregate?)null);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new RestoreTenantCommand(Guid.NewGuid()), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new RestoreTenantCommand(Guid.NewGuid()), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.TenantNotFound.GetCode(), exception.Code);
@@ -76,7 +76,7 @@ public class RestoreTenantCommandHandlerTest
         repositoryMock.Setup(r => r.RestoreAsync(tenant, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new RestoreTenantCommand(tenant.Id), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new RestoreTenantCommand(tenant.Id), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.TenantNotFound.GetCode(), exception.Code);

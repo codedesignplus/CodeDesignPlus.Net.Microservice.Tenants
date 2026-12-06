@@ -4,7 +4,7 @@ using CodeDesignPlus.Net.Microservice.Tenants.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Tenants.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Tenants.Domain.Repositories;
 using CodeDesignPlus.Net.Microservice.Tenants.Domain.ServiceDomain;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Tenants.AsyncWorker.Consumers;
 

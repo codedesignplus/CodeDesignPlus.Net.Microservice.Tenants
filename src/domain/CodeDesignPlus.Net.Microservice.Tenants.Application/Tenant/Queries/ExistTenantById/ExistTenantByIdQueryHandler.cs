@@ -1,9 +1,9 @@
 namespace CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Queries.ExistTenantById;
 
 public class ExistTenantByIdQueryHandler(ITenantRepository repository, ICacheManager cacheManager)
-    : IRequestHandler<ExistTenantByIdQuery, bool>
+    : IQueryHandler<ExistTenantByIdQuery, bool>
 {
-    public async Task<bool> Handle(ExistTenantByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<bool> Handle(ExistTenantByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

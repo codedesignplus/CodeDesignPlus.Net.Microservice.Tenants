@@ -6,9 +6,9 @@ namespace CodeDesignPlus.Net.Microservice.Tenants.Application.Tenant.Commands.De
 /// <summary>
 /// Elimina una copropiedad: deja de poder usarse en el acto y sus datos se purgan al vencer el plazo.
 /// </summary>
-public class DeleteTenantCommandHandler(ITenantRepository repository, IUserContext user, IPubSub pubsub, ITenantSnapshotPublisher snapshotPublisher, IOptions<TenantPurgeOptions> options) : IRequestHandler<DeleteTenantCommand>
+public class DeleteTenantCommandHandler(ITenantRepository repository, IUserContext user, IPubSub pubsub, ITenantSnapshotPublisher snapshotPublisher, IOptions<TenantPurgeOptions> options) : ICommandHandler<DeleteTenantCommand>
 {
-    public async Task Handle(DeleteTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeleteTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -24,5 +24,7 @@ public class DeleteTenantCommandHandler(ITenantRepository repository, IUserConte
         await snapshotPublisher.RemoveAsync(aggregate.Id, cancellationToken);
 
         await pubsub.PublishAsync(aggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

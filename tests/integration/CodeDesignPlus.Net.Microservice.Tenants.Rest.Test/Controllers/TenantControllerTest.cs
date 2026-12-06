@@ -1,17 +1,11 @@
 
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Tenants.Domain.ValueObjects;
-using NodaTime.Serialization.SystemTextJson;
 
 namespace CodeDesignPlus.Net.Microservice.Tenants.Rest.Test.Controllers;
 
 public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Program>>
 {
-    private readonly System.Text.Json.JsonSerializerOptions options = new System.Text.Json.JsonSerializerOptions()
-    {
-        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-    }.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
-
     private readonly Currency currency;
     private readonly Country country;
     private readonly State state;
@@ -63,7 +57,7 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
 
         var json = await response.Content.ReadAsStringAsync();
 
-        var tenants = System.Text.Json.JsonSerializer.Deserialize<Pagination<TenantDto>>(json, this.options);
+        var tenants = JsonSerializer.Deserialize<Pagination<TenantDto>>(json);
 
         Assert.NotNull(tenants);
         Assert.NotEmpty(tenants.Data);
@@ -82,7 +76,7 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
 
         var json = await response.Content.ReadAsStringAsync();
 
-        var tenant = System.Text.Json.JsonSerializer.Deserialize<TenantDto>(json, this.options);
+        var tenant = JsonSerializer.Deserialize<TenantDto>(json);
 
         Assert.NotNull(tenant);
         Assert.Equal(tenantCreated.Id, tenant.Id);
@@ -102,7 +96,7 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
             Location = this.location
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -153,7 +147,7 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
             Location = this.location
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -213,7 +207,7 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
             Location = this.location
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -228,7 +222,7 @@ public class TenantControllerTest : ServerBase<Program>, IClassFixture<Server<Pr
 
         var json = await response.Content.ReadAsStringAsync();
 
-        return System.Text.Json.JsonSerializer.Deserialize<TenantDto>(json, this.options)!;
+        return JsonSerializer.Deserialize<TenantDto>(json)!;
     }
 
     private async Task<HttpResponseMessage> RequestAsync(string uri, HttpContent? content, HttpMethod method)

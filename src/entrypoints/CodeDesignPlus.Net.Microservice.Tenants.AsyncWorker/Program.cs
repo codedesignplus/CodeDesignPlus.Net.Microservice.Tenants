@@ -3,7 +3,7 @@ using CodeDesignPlus.Net.Hangfire.Extensions;
 using CodeDesignPlus.Net.Logger.Extensions;
 using CodeDesignPlus.Net.Microservice.Commons.FluentValidation;
 using CodeDesignPlus.Net.Microservice.Commons.HealthChecks;
-using CodeDesignPlus.Net.Microservice.Commons.MediatR;
+using CodeDesignPlus.Net.Microservice.Commons.Mediation;
 using CodeDesignPlus.Net.Mongo.Extensions;
 using CodeDesignPlus.Net.Observability.Extensions;
 using CodeDesignPlus.Net.RabbitMQ.Extensions;
@@ -31,7 +31,12 @@ builder.Services.AddSecurity(builder.Configuration);
 builder.Services.AddCache(builder.Configuration);
 builder.Services.AddMapster();
 builder.Services.AddFluentValidation<CodeDesignPlus.Net.Microservice.Tenants.Application.Startup>();
-builder.Services.AddMediatR<CodeDesignPlus.Net.Microservice.Tenants.Application.Startup>();
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.Assemblies = [typeof(CodeDesignPlus.Net.Microservice.Tenants.Application.Startup)];
+});
+builder.Services.AddMediatorPipelines();
 builder.Services.AddHealthChecksServices();
 builder.Services.AddObservability(builder.Configuration, builder.Environment);
 builder.Services.AddGrpcClients(builder.Configuration);

@@ -70,7 +70,7 @@ public class TenantDocumentCheckDigitTest
         var handler = new CreateTenantCommandHandler(repository.Object, pubSub.Object, snapshots.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(CreateCommand(numberDocument), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(CreateCommand(numberDocument), CancellationToken.None));
 
         // Assert
         Assert.Equal(code, exception.Code);
@@ -102,7 +102,7 @@ public class TenantDocumentCheckDigitTest
         var handler = new UpdateTenantCommandHandler(repository.Object, userContext.Object, pubSub.Object, snapshots.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         // Assert
         Assert.Equal(Domain.Errors.DocumentCheckDigitDoesNotMatch.GetCode(), exception.Code);
