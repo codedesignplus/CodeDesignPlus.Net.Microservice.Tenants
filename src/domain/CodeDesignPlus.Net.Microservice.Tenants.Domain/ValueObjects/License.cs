@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 using CodeDesignPlus.Net.Microservice.Tenants.Domain.ServiceDomain;
 
 namespace CodeDesignPlus.Net.Microservice.Tenants.Domain.ValueObjects;
