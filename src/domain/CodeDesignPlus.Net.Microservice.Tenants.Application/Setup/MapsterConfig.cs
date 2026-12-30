@@ -31,6 +31,7 @@ public static class MapsterConfigTenant
                 // La efectiva, de la misma función que la foto, para que pantalla y micros vean los mismos cupos (pendings/739).
                 License = tenant.EffectiveLicense(),
                 BaseLicense = tenant.License,
+                QuotaPeriods = tenant.QuotaPeriods(SystemClock.Instance.GetCurrentInstant()),
                 Location = tenant.Location,
                 IsActive = tenant.IsActive,
                 DeletedAt = tenant.DeletedAt,

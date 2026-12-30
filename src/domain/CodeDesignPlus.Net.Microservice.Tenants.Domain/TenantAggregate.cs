@@ -48,8 +48,27 @@ public partial class TenantAggregate(Guid id) : AggregateRootBase(id)
         : new License(License.Id, License.Name, License.StartDate, License.EndDate, License.Modules, new Dictionary<string, string>(EffectiveMetadata ?? License.Metadata));
 
     /// <summary>
+    /// En qué periodo vale cada cupo de la licencia y de los paquetes, como atributos de texto (<see cref="ServiceDomain.QuotaPeriods"/>).
+    /// </summary>
+    /// <param name="now">El instante.</param>
+    /// <returns>Los atributos con los periodos.</returns>
+    /// <remarks>
+    /// Se calculan al leer, no se guardan: solo dependen de la licencia y los paquetes. Van aparte de
+    /// <see cref="EffectiveLicense"/> porque son para los micros que descuentan un cupo, no para mostrarlos en una pantalla.
+    /// </remarks>
+    public Dictionary<string, string> QuotaPeriods(Instant now) => ServiceDomain.QuotaPeriods.Publish(License, Packages ?? [], ZoneOrNull(), now);
+
+    // Una zona que falta o no es IANA no se reemplaza por otra ni tumba la foto: leer nunca valida (pendings/737).
+    private DateTimeZone? ZoneOrNull()
+    {
+        var id = Location?.City?.Timezone ?? Location?.Country?.Timezone;
+
+        return string.IsNullOrWhiteSpace(id) ? null : DateTimeZoneProviders.Tzdb.GetZoneOrNull(id);
+    }
+
+    /// <summary>
     /// Suma los paquetes pagados: una línea que ya estaba no se repite, la que llega reemplaza a la que cita desde su inicio y
-    /// las ya vencidas se descartan. Recalcula los atributos efectivos (pendings/739).
+    /// las que ya no hacen falta para saber cuánto queda se descartan. Recalcula los atributos efectivos (pendings/739).
     /// </summary>
     /// <param name="incoming">Los paquetes de la orden pagada.</param>
     /// <param name="now">El instante.</param>
@@ -71,8 +90,12 @@ public partial class TenantAggregate(Guid id) : AggregateRootBase(id)
             return false;
         }
 
-        // Una línea vencida ya no cuenta ni puede volver a contar: se descarta para que el documento no crezca sin fin.
-        Packages = [.. current.Concat(added).Where(x => x.EndDate > now)];
+        // Una línea vencida se descarta para que el documento no crezca sin fin, salvo que coincidiera en el tiempo con una
+        // vigente: hasta entonces hace falta para saber cuál de las dos pagó lo gastado.
+        List<TenantPackage> all = [.. current, .. added];
+        var window = ServiceDomain.QuotaPeriods.WindowStart(License, all, ZoneOrNull(), now);
+
+        Packages = [.. all.Where(x => x.EndDate > window)];
         UpdatedBy = updatedBy;
         UpdatedAt = now;
 

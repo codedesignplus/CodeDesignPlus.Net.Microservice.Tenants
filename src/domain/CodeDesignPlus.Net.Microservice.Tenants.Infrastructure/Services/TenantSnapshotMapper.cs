@@ -20,20 +20,28 @@ public static class TenantSnapshotMapper
         // (pendings/739).
         var license = tenant.EffectiveLicense();
 
+        // Además, en qué periodo vale cada cupo, para los micros que descuentan lo gastado de cada paquete.
+        var metadata = new Dictionary<string, string>(license?.Metadata ?? []);
+
+        foreach (var (key, value) in tenant.QuotaPeriods(SystemClock.Instance.GetCurrentInstant()))
+        {
+            metadata[key] = value;
+        }
+
         return new()
         {
             Id = tenant.Id,
             Name = tenant.Name,
             Domain = tenant.Domain,
             Location = tenant.Location,
-            Metadata = license?.Metadata ?? [],
+            Metadata = metadata,
             License = new Models.License
             {
                 Id = license?.Id ?? Guid.Empty,
                 Name = license?.Name,
                 StartDate = license?.StartDate ?? Instant.MinValue,
                 ExpirationDate = license?.EndDate ?? Instant.MaxValue,
-                Metadata = license?.Metadata ?? [],
+                Metadata = metadata,
                 Modules = [.. (license?.Modules ?? []).Select(module => new Models.LicenseModule
                 {
                     Id = module.Id,

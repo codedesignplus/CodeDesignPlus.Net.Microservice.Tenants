@@ -166,6 +166,27 @@ public class MapsterConfigTest
         Assert.Equal((null, null, location.City.Id.ToString()), (response.Location.Locality, response.Location.Neighborhood, response.Location.City.Id));
     }
 
+    /// <summary>
+    /// Whoever reads the tenant over gRPC gets the same attributes as the snapshot: those of the license and the period
+    /// each quota is valid for.
+    /// </summary>
+    [Fact]
+    public void TenantDto_To_GetTenantResponse_CarriesTheAttributesAndTheQuotaPeriods()
+    {
+        // Arrange
+        CodeDesignPlus.Net.Microservice.Tenants.gRpc.Core.Mapster.MapsterConfig.Configure();
+        var mapper = new Mapper(TypeAdapterConfig.GlobalSettings);
+        var dto = BuildDto([]);
+        dto.License.Metadata["assemblies_number_meetings"] = "6";
+        dto.QuotaPeriods = new Dictionary<string, string> { ["assemblies_number_meetings_periods"] = "2026-11-25T05:00:00Z/2027-11-25T05:00:00Z=6" };
+
+        // Act
+        var response = mapper.Map<GetTenantResponse>(dto);
+
+        // Assert
+        Assert.Equal(("6", "2026-11-25T05:00:00Z/2027-11-25T05:00:00Z=6"), (response.License.Metadata["assemblies_number_meetings"], response.License.Metadata["assemblies_number_meetings_periods"]));
+    }
+
     private static TenantDto BuildDto(List<VO.ModuleInfo> modules)
     {
         var currency = CodeDesignPlus.Net.ValueObjects.Financial.Currency.Create(Guid.NewGuid(), "Peso", "COP", "$", 2, 170);

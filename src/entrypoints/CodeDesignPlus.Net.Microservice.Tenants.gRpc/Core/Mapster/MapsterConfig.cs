@@ -122,10 +122,19 @@ public static class MapsterConfig
         TypeAdapterConfig.GlobalSettings
             .NewConfig<TenantDto, GetTenantResponse>()
             .Map(dest => dest.Domain, src => src.Domain != null ? src.Domain.ToString() : string.Empty)
-            // RepeatedField<T> no tiene setter, asi que la convencion de Mapster no lo llena.
+            // RepeatedField<T> y MapField<K,V> no tienen setter, asi que la convencion de Mapster no los llena.
             .AfterMapping((src, dest) =>
             {
-                if (src.License?.Modules is null || dest.License is null)
+                if (src.License is null || dest.License is null)
+                    return;
+
+                // Lo mismo que lleva la foto: los atributos y en que periodo vale cada cupo.
+                dest.License.Metadata.Clear();
+
+                foreach (var (key, value) in (src.License.Metadata ?? []).Concat(src.QuotaPeriods ?? []))
+                    dest.License.Metadata[key] = value;
+
+                if (src.License.Modules is null)
                     return;
 
                 dest.License.Modules.Clear();

@@ -70,6 +70,12 @@ public class TenantDto: IDtoBase
     public License? BaseLicense { get; set; }
 
     /// <summary>
+    /// The periods each quota of the license and of its add-on packages is valid for, as text attributes. They are for the
+    /// services that count what is used of a quota; screens do not show them.
+    /// </summary>
+    public Dictionary<string, string> QuotaPeriods { get; set; } = [];
+
+    /// <summary>
     /// Whether the tenant can use the platform.
     /// </summary>
     /// <example>true</example>
